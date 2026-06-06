@@ -1,0 +1,44 @@
+import random, math
+
+random.seed(42)
+N = 1000
+
+KATEGORI   = ['Elektronik','Pakaian','Makanan','Furnitur','Olahraga']
+WILAYAH    = ['Jawa Barat','Jawa Tengah','Jawa Timur','DKI Jakarta','Bali','Kalimantan']
+GENDER     = ['Laki-laki','Perempuan']
+PENDIDIKAN = ['SD','SMP','SMA','D3','S1','S2']
+
+data = []
+for i in range(1, N+1):
+    pend = max(1_500_000, min(round(random.gauss(5_000_000, 2_000_000)), 15_000_000))
+    kep  = round(max(1.0, min(random.gauss(7.2, 1.8), 10.0)), 1)
+    trx  = random.randint(1, 50)
+    data.append({
+        'id'               : i,
+        'usia'             : random.randint(18, 65),
+        'jenis_kelamin'    : random.choice(GENDER),
+        'pendidikan'       : random.choice(PENDIDIKAN),
+        'wilayah'          : random.choice(WILAYAH),
+        'kategori_produk'  : random.choice(KATEGORI),
+        'pendapatan'       : pend,
+        'pengeluaran'      : round(pend * random.uniform(0.3, 0.9)),
+        'skor_kepuasan'    : kep,
+        'jumlah_transaksi' : trx,
+        'status_pelanggan' : 'Aktif' if kep >= 5 and trx >= 5 else 'Tidak Aktif',
+    })
+
+for col in ['usia','pendapatan','pengeluaran','skor_kepuasan','jumlah_transaksi']:
+    v    = sorted(row[col] for row in data)
+    mean = sum(v)/N
+    std  = math.sqrt(sum((x-mean)**2 for x in v)/(N-1))
+    med  = (v[N//2-1]+v[N//2])/2
+    print(f"{col:<22} min={min(v):>12,.0f}  max={max(v):>12,.0f}  mean={mean:>10,.2f}  median={med:>10,.2f}  std={std:>10,.2f}")
+
+with open('dataset_pelanggan.txt', 'w', encoding='utf-8') as f:
+    # tulis header
+    kolom = list(data[0].keys())
+    f.write('\t'.join(kolom) + '\n')
+    for row in data:
+        f.write('\t'.join(str(row[k]) for k in kolom) + '\n')
+
+print(f"\nDisimpan: dataset_pelanggan.txt ({N} baris)")
